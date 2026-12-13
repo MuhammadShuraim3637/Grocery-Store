@@ -1,3 +1,6 @@
+from config import LOW_STOCK_LIMIT
+
+
 class Product:
     """One product in the store."""
 
@@ -16,5 +19,9 @@ class Product:
         """Create a Product object from a dictionary read from JSON."""
         return Product(**data)
 
+    def is_low_stock(self):
+        return self.stock < LOW_STOCK_LIMIT
+
     def __str__(self):
-        return f"{self.product_id:<5}{self.name:<20}{self.price:>10.2f}{self.stock:>8}"
+        warning = "  LOW STOCK" if self.is_low_stock() else ""
+        return f"{self.product_id:<5}{self.name:<20}{self.price:>10.2f}{self.stock:>8}{warning}"

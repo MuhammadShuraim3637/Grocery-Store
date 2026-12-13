@@ -64,3 +64,20 @@ class ProductManager:
         self.products.remove(product)
         self.save()
         return product
+
+    # ---------- Search and Inventory ----------
+
+    def search(self, keyword):
+        """Products whose name contains the keyword (capital/small letters ignored)."""
+        keyword = keyword.lower()
+        return [p for p in self.products if keyword in p.name.lower()]
+
+    def low_stock_products(self):
+        return [p for p in self.products if p.is_low_stock()]
+
+    def add_stock(self, product_id, quantity):
+        """New stock arrived: increase the product's stock."""
+        product = self.get_product(product_id)
+        product.stock += quantity
+        self.save()
+        return product
