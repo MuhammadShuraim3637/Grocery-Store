@@ -3,6 +3,7 @@ from managers.product_manager import ProductManager
 from managers.customer_manager import CustomerManager
 from menus.product_menu import ProductMenu
 from menus.customer_menu import CustomerMenu
+from menus.sale_menu import SaleMenu
 from utils.input_helper import run_menu
 
 
@@ -15,7 +16,7 @@ def main():
     main_menu = {
         "1": ("Product Management", ProductMenu(product_manager).show),
         "2": ("Customer Management", CustomerMenu(customer_manager).show),
-        "3": ("New Sale (Cart & Billing)", None),
+        "3": ("New Sale (Cart & Billing)", SaleMenu(product_manager, customer_manager).show),
         "4": ("Sales Records", None),
     }
 

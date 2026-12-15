@@ -7,9 +7,9 @@ def get_text(prompt, allow_empty=False):
         print("This field cannot be empty.")
 
 
-def get_number(prompt, number_type=float, min_value=0, allow_empty=False):
-    """Ask for a number. Repeats until the input is a valid number >= min_value.
-    If allow_empty is True and the user presses Enter, returns None."""
+def get_number(prompt, number_type=float, min_value=0, max_value=None, allow_empty=False):
+    """Ask for a number. Repeats until the input is a valid number between
+    min_value and max_value. If allow_empty is True and the user presses Enter, returns None."""
     while True:
         value = input(prompt).strip()
         if not value and allow_empty:
@@ -21,6 +21,8 @@ def get_number(prompt, number_type=float, min_value=0, allow_empty=False):
             continue
         if number < min_value:
             print(f"Value must be at least {min_value}.")
+        elif max_value is not None and number > max_value:
+            print(f"Value must be at most {max_value}.")
         else:
             return number
 
@@ -32,7 +34,8 @@ def confirm(prompt):
 
 def run_menu(title, options, exit_label="Back"):
     """Show a menu again and again until the user picks 0.
-    options is a dictionary: {"1": ("Label", function_to_run), ...}"""
+    options is a dictionary: {"1": ("Label", function_to_run), ...}
+    If a function returns True, the menu closes (used after checkout)."""
     while True:
         print(f"\n===== {title} =====")
         for key, (label, _) in options.items():
@@ -48,6 +51,7 @@ def run_menu(title, options, exit_label="Back"):
 
         label, action = options[choice]
         if action:
-            action()
+            if action() is True:
+                return
         else:
             print(f"'{label}' is coming in a later sprint.")

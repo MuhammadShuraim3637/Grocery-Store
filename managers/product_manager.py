@@ -81,3 +81,12 @@ class ProductManager:
         product.stock += quantity
         self.save()
         return product
+
+    def reduce_stock(self, product_id, quantity):
+        """Products were sold: decrease the product's stock."""
+        product = self.get_product(product_id)
+        if quantity > product.stock:
+            raise ValueError(f"Not enough stock for '{product.name}'.")
+        product.stock -= quantity
+        self.save()
+        return product

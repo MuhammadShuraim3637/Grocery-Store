@@ -25,7 +25,8 @@ grocery-pos/
 │   └── sales_manager.py
 ├── menus/               # VIEW: screens that take input and print results
 │   ├── product_menu.py
-│   └── customer_menu.py
+│   ├── customer_menu.py
+│   └── sale_menu.py
 ├── utils/
 │   ├── file_handler.py  # Read and write JSON files
 │   └── input_helper.py  # Safe input (try/except) and the reusable menu loop
@@ -54,5 +55,5 @@ grocery-pos/
 | 1 ✅ | Product class, product CRUD saved to JSON, safe input | OOP, lists, file handling, exception handling |
 | 2 ✅ | Product search, stock update, low stock warning | Functions, loops, conditionals |
 | 3 ✅ | Customer management (add, view, search, update, delete) | OOP, dictionaries |
-| 4 | Shopping cart and bill calculation (discount, tax) | Lists, loops, calculations |
+| 4 ✅ | Shopping cart and bill calculation (discount, tax) | Lists, loops, calculations |
 | 5 | Sales records and receipt generation, final testing | File handling, all concepts together |

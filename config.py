@@ -16,3 +16,4 @@ RECEIPTS_FOLDER = os.path.join(DATA_DIR, "receipts")
 TAX_RATE = 0.05          # 5% sales tax
 LOW_STOCK_LIMIT = 5      # warn when stock goes below this
 PHONE_LENGTH = 11        # customer phone must have exactly this many digits
+MAX_DISCOUNT = 50        # highest discount (%) the cashier can give
