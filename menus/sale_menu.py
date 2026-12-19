@@ -7,9 +7,10 @@ from utils.input_helper import get_text, get_number, confirm, run_menu
 class SaleMenu:
     """Screens for a new sale: choose customer, fill the cart, checkout."""
 
-    def __init__(self, product_manager, customer_manager):
+    def __init__(self, product_manager, customer_manager, sales_manager):
         self.product_manager = product_manager
         self.customer_manager = customer_manager
+        self.sales_manager = sales_manager
         self.product_menu = ProductMenu(product_manager)   # reused to list products
 
     def show(self):
@@ -70,8 +71,8 @@ class SaleMenu:
         print(f"{'TOTAL':<35}{self.cart.total():>10.2f}")
 
     def checkout(self):
-        """Ask for discount, show the bill, and on confirm reduce the stock.
-        Returns True to close the sale menu after a completed sale."""
+        """Ask for discount, show the bill, and on confirm reduce the stock,
+        save the sale and print the receipt. Returns True to close the sale menu."""
         if self.cart.is_empty():
             print("Cart is empty. Add items first.")
             return
@@ -84,5 +85,9 @@ class SaleMenu:
 
         for product_id, item in self.cart.items.items():
             self.product_manager.reduce_stock(product_id, item["quantity"])
-        print(f"Sale completed. Total: Rs {self.cart.total():.2f}")
+
+        customer_name = self.customer.name if self.customer else "Walk-in"
+        sale = self.sales_manager.record_sale(self.cart, customer_name)
+        print("\n" + sale.receipt_text())
+        print(f"\nSale completed. Receipt saved to {self.sales_manager.receipt_path(sale.sale_id)}")
         return True
