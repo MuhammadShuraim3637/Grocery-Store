@@ -1,4 +1,4 @@
-from utils.input_helper import get_text, get_number, confirm, run_menu
+from utils.input_helper import get_text, get_name, get_phone, get_number, confirm, run_menu, show_error
 
 
 class CustomerMenu:
@@ -26,14 +26,23 @@ class CustomerMenu:
         for customer in customers:
             print(customer)
 
+    def ask_customer(self):
+        """Ask for a customer ID and return the customer, or None if it does not exist."""
+        customer_id = get_number("Customer ID: ", number_type=int, min_value=1)
+        try:
+            return self.manager.get_customer(customer_id)
+        except ValueError as error:
+            show_error(error)
+            return None
+
     def add(self):
-        name = get_text("Customer name: ")
-        phone = get_text("Phone: ")
+        name = get_name("Customer name: ", allow_digits=False)
+        phone = get_phone("Phone: ")
         try:
             customer = self.manager.add(name, phone)
             print(f"Customer '{customer.name}' added with ID {customer.customer_id}.")
         except ValueError as error:
-            print(error)
+            show_error(error)
 
     def view_all(self):
         self.print_table(self.manager.customers, "No customers yet.")
@@ -43,23 +52,23 @@ class CustomerMenu:
         self.print_table(self.manager.search(keyword), f"No customer matches '{keyword}'.")
 
     def update(self):
-        customer_id = get_number("Customer ID: ", number_type=int)
+        customer = self.ask_customer()
+        if customer is None:
+            return
+        print(f"Current: {customer.name}, {customer.phone}  (press Enter to keep)")
+        name = get_name("New name: ", allow_digits=False, allow_empty=True)
+        phone = get_phone("New phone: ", allow_empty=True)
+        if not name and not phone:
+            print("Nothing changed.")
+            return
         try:
-            customer = self.manager.get_customer(customer_id)
-            print(f"Current: {customer.name}, {customer.phone}  (press Enter to keep)")
-            name = get_text("New name: ", allow_empty=True)
-            phone = get_text("New phone: ", allow_empty=True)
-            self.manager.update(customer_id, name, phone)
+            self.manager.update(customer.customer_id, name, phone)
             print("Customer updated.")
         except ValueError as error:
-            print(error)
+            show_error(error)
 
     def delete(self):
-        customer_id = get_number("Customer ID: ", number_type=int)
-        try:
-            customer = self.manager.get_customer(customer_id)
-            if confirm(f"Delete '{customer.name}'?"):
-                self.manager.delete(customer_id)
-                print("Customer deleted.")
-        except ValueError as error:
-            print(error)
+        customer = self.ask_customer()
+        if customer and confirm(f"Delete '{customer.name}'?"):
+            self.manager.delete(customer.customer_id)
+            print("Customer deleted.")

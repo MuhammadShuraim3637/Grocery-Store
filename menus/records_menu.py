@@ -1,4 +1,4 @@
-from utils.input_helper import get_number, run_menu
+from utils.input_helper import get_number, run_menu, show_error
 
 
 class RecordsMenu:
@@ -27,11 +27,14 @@ class RecordsMenu:
         self.print_table(self.manager.sales, "No sales yet.")
 
     def view_receipt(self):
-        sale_id = get_number("Sale ID: ", number_type=int)
+        if not self.manager.sales:
+            show_error("No sales yet.")
+            return
+        sale_id = get_number("Sale ID: ", number_type=int, min_value=1)
         try:
             print("\n" + self.manager.get_sale(sale_id).receipt_text())
         except ValueError as error:
-            print(error)
+            show_error(error)
 
     def todays_total(self):
         sales = self.manager.todays_sales()

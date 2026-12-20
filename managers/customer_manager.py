@@ -1,6 +1,7 @@
-from config import CUSTOMERS_FILE, PHONE_LENGTH
+from config import CUSTOMERS_FILE
 from models.customer import Customer
 from utils.file_handler import load_data, save_data
+from utils.input_helper import phone_error
 
 
 class CustomerManager:
@@ -36,9 +37,10 @@ class CustomerManager:
         return customer
 
     def check_phone(self, phone, current_customer=None):
-        """Phone must be digits only, the right length, and not used by another customer."""
-        if not phone.isdigit() or len(phone) != PHONE_LENGTH:
-            raise ValueError(f"Phone must be exactly {PHONE_LENGTH} digits.")
+        """Phone must have the right format and not be used by another customer."""
+        error = phone_error(phone)
+        if error:
+            raise ValueError(error)
         other = self.find_by_phone(phone)
         if other and other is not current_customer:
             raise ValueError(f"Phone {phone} is already used by {other.name}.")

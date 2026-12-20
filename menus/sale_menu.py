@@ -1,7 +1,7 @@
 from config import TAX_RATE, MAX_DISCOUNT
 from models.cart import Cart
 from menus.product_menu import ProductMenu
-from utils.input_helper import get_text, get_number, confirm, run_menu
+from utils.input_helper import get_phone, get_number, confirm, run_menu, show_error
 
 
 class SaleMenu:
@@ -28,31 +28,36 @@ class SaleMenu:
 
     def choose_customer(self):
         """Find a customer by phone. Press Enter for a walk-in customer."""
-        phone = get_text("Customer phone (Enter for walk-in): ", allow_empty=True)
+        phone = get_phone("Customer phone (Enter for walk-in): ", allow_empty=True)
         if not phone:
             return None
         customer = self.customer_manager.find_by_phone(phone)
         if customer is None:
-            print("Customer not found. Continuing as walk-in.")
+            print(f"No customer with phone {phone}. Continuing as walk-in.")
         return customer
 
     def add_item(self):
-        product_id = get_number("Product ID: ", number_type=int)
-        try:
-            product = self.product_manager.get_product(product_id)
-            quantity = get_number("Quantity: ", number_type=int, min_value=1)
-            self.cart.add_item(product, quantity)
-            print(f"Added {quantity} x {product.name}.")
-        except ValueError as error:
-            print(error)
+        product = self.product_menu.ask_product()
+        if product is None:
+            return
+        available = self.cart.available(product)
+        if available == 0:
+            show_error(f"'{product.name}' is out of stock (or all of it is already in the cart).")
+            return
+        quantity = get_number(f"Quantity (1-{available}): ", number_type=int, min_value=1, max_value=available)
+        self.cart.add_item(product, quantity)
+        print(f"Added {quantity} x {product.name}.")
 
     def remove_item(self):
-        product_id = get_number("Product ID to remove: ", number_type=int)
+        if self.cart.is_empty():
+            show_error("Cart is empty. Nothing to remove.")
+            return
+        product_id = get_number("Product ID to remove: ", number_type=int, min_value=1)
         try:
             product = self.cart.remove_item(product_id)
             print(f"'{product.name}' removed from cart.")
         except ValueError as error:
-            print(error)
+            show_error(error)
 
     def view_cart(self):
         if self.cart.is_empty():
@@ -74,7 +79,7 @@ class SaleMenu:
         """Ask for discount, show the bill, and on confirm reduce the stock,
         save the sale and print the receipt. Returns True to close the sale menu."""
         if self.cart.is_empty():
-            print("Cart is empty. Add items first.")
+            show_error("Cart is empty. Add items first.")
             return
         self.cart.discount_percent = get_number(f"Discount % (0-{MAX_DISCOUNT}): ", max_value=MAX_DISCOUNT)
         self.view_cart()

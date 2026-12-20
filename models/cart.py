@@ -14,12 +14,18 @@ class Cart:
         item = self.items.get(product_id)
         return item["quantity"] if item else 0
 
+    def available(self, product):
+        """How many more of this product can still be added (stock minus what is in the cart)."""
+        return product.stock - self.quantity_of(product.product_id)
+
     def add_item(self, product, quantity):
         """Add a product. Adding the same product again increases its quantity."""
-        new_quantity = self.quantity_of(product.product_id) + quantity
-        if new_quantity > product.stock:
-            available = product.stock - self.quantity_of(product.product_id)
+        available = self.available(product)
+        if available == 0:
+            raise ValueError(f"'{product.name}' is out of stock (or all of it is already in the cart).")
+        if quantity > available:
             raise ValueError(f"Only {available} more '{product.name}' available.")
+        new_quantity = self.quantity_of(product.product_id) + quantity
         self.items[product.product_id] = {"product": product, "quantity": new_quantity}
 
     def remove_item(self, product_id):

@@ -48,6 +48,25 @@ grocery-pos/
 | Sales Records | All sales saved; today's total |
 | Receipt Generation | Each sale saved as a `.txt` receipt |
 
+## Input validation
+
+Wrong input never crashes the app. It shows what is wrong and asks again.
+
+| Input | Rules |
+|---|---|
+| Menu choice | Must be one of the listed numbers |
+| Product name | 2-20 characters, at least one letter, letters/numbers/spaces and `. - ' & ( ) /` only, no duplicates |
+| Customer name | Same as product name, but no numbers |
+| Phone | Digits only, exactly 11, starts with `03`, no duplicates |
+| Price | Number from 1 to 1,000,000 (rounded to 2 decimals) |
+| Stock, quantity, IDs | Whole numbers only; quantity cannot be more than the stock left |
+| Discount | 0 to 50 % |
+| Yes/No | Only `y`, `yes`, `n` or `no` |
+
+`nan`, `inf`, commas, `%` and empty input are all rejected. Ctrl+C closes the app safely,
+and a damaged data file stops the app with a message instead of being overwritten.
+Limits are set in `config.py`.
+
 ## Sprint plan (one sprint per week)
 
 | Sprint | Work | Python concepts shown |

@@ -1,4 +1,5 @@
-from utils.input_helper import get_text, get_number, confirm, run_menu
+from config import MAX_PRICE, MAX_STOCK
+from utils.input_helper import get_text, get_name, get_number, confirm, run_menu, show_error
 
 
 class ProductMenu:
@@ -29,54 +30,73 @@ class ProductMenu:
         for product in products:
             print(product)
 
+    def ask_product(self):
+        """Ask for a product ID and return the product, or None if it does not exist."""
+        product_id = get_number("Product ID: ", number_type=int, min_value=1)
+        try:
+            return self.manager.get_product(product_id)
+        except ValueError as error:
+            show_error(error)
+            return None
+
     def add(self):
-        name = get_text("Product name: ")
-        price = get_number("Price: ")
-        stock = get_number("Stock: ", number_type=int)
+        name = get_name("Product name: ")
+        if self.manager.find_by_name(name):
+            show_error(f"Product '{name}' already exists.")
+            return
+        price = get_number("Price: ", min_value=1, max_value=MAX_PRICE)
+        stock = get_number("Stock: ", number_type=int, max_value=MAX_STOCK)
         try:
             product = self.manager.add(name, price, stock)
             print(f"Product '{product.name}' added with ID {product.product_id}.")
         except ValueError as error:
-            print(error)
+            show_error(error)
 
     def view_all(self):
         self.print_table(self.manager.products, "No products yet.")
 
     def update(self):
-        product_id = get_number("Product ID: ", number_type=int)
+        product = self.ask_product()
+        if product is None:
+            return
+        print(f"Current: {product.name}, Rs {product.price:.2f}  (press Enter to keep)")
+        name = get_name("New name: ", allow_empty=True)
+        other = self.manager.find_by_name(name) if name else None
+        if other and other is not product:
+            show_error(f"Product '{name}' already exists.")
+            return
+        price = get_number("New price: ", min_value=1, max_value=MAX_PRICE, allow_empty=True)
+        if not name and price is None:
+            print("Nothing changed.")
+            return
         try:
-            product = self.manager.get_product(product_id)
-            print(f"Current: {product.name}, Rs {product.price:.2f}  (press Enter to keep)")
-            name = get_text("New name: ", allow_empty=True)
-            price = get_number("New price: ", allow_empty=True)
-            self.manager.update(product_id, name, price)
+            self.manager.update(product.product_id, name, price)
             print("Product updated.")
         except ValueError as error:
-            print(error)
+            show_error(error)
 
     def delete(self):
-        product_id = get_number("Product ID: ", number_type=int)
-        try:
-            product = self.manager.get_product(product_id)
-            if confirm(f"Delete '{product.name}'?"):
-                self.manager.delete(product_id)
-                print("Product deleted.")
-        except ValueError as error:
-            print(error)
+        product = self.ask_product()
+        if product and confirm(f"Delete '{product.name}'?"):
+            self.manager.delete(product.product_id)
+            print("Product deleted.")
 
     def search(self):
         keyword = get_text("Search name: ")
         self.print_table(self.manager.search(keyword), f"No product matches '{keyword}'.")
 
     def add_stock(self):
-        product_id = get_number("Product ID: ", number_type=int)
-        try:
-            product = self.manager.get_product(product_id)
-            quantity = get_number(f"Quantity to add to '{product.name}': ", number_type=int, min_value=1)
-            self.manager.add_stock(product_id, quantity)
-            print(f"Stock updated. '{product.name}' now has {product.stock}.")
-        except ValueError as error:
-            print(error)
+        product = self.ask_product()
+        if product is None:
+            return
+        space_left = MAX_STOCK - product.stock
+        if space_left < 1:
+            show_error(f"'{product.name}' already has the maximum stock ({MAX_STOCK}).")
+            return
+        quantity = get_number(f"Quantity to add to '{product.name}': ",
+                              number_type=int, min_value=1, max_value=space_left)
+        self.manager.add_stock(product.product_id, quantity)
+        print(f"Stock updated. '{product.name}' now has {product.stock}.")
 
     def low_stock(self):
         self.print_table(self.manager.low_stock_products(), "All products have enough stock.")
